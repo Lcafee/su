@@ -31,8 +31,14 @@
   mask-image: radial-gradient(ellipse at center, #0007, black 70%);
 }
 .snowfall-menu {
+  /* The mural is at 0. Keep the whole catalog, including the flying cup, above the snow. */
+  z-index: 1;
   mask-image: linear-gradient(to right, black, #000b 25%, #000b 75%, black);
 }
+#menu[data-winter] { z-index: 2 }
+/* Let snow cross the footer's solid background but stay behind its logo and links. */
+.snowfall-menu ~ .foot { z-index: auto }
+.snowfall-menu ~ .foot .foot-inner { position: relative; z-index: 2 }
 
 .winter-landing .hero-phrase {
   position: relative;

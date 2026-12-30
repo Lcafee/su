@@ -40,11 +40,21 @@ function snowSprite(soft, onIvory) {
   const sprite = document.createElement('canvas');
   sprite.width = sprite.height = 48;
   const ctx = sprite.getContext('2d');
-  const gradient = ctx.createRadialGradient(24, 24, 0, 24, 24, 24);
+  const ivoryFlake = onIvory && !soft;
+  if (ivoryFlake) {
+    // A soft offset shadow keeps white flakes visible without drawing a ring.
+    const shadow = ctx.createRadialGradient(24, 28, 0, 24, 28, 20);
+    shadow.addColorStop(0, '#681f2d85');
+    shadow.addColorStop(1, '#681f2d00');
+    ctx.fillStyle = shadow;
+    ctx.fillRect(0, 0, 48, 48);
+  }
+  const gradient = ivoryFlake
+    ? ctx.createRadialGradient(23, 19, 0, 23, 19, 19)
+    : ctx.createRadialGradient(24, 24, 0, 24, 24, 24);
   gradient.addColorStop(0, '#fffdf9');
   gradient.addColorStop(soft ? .25 : .65, soft ? '#fffdf9b0' : '#fffdf9f0');
-  if (onIvory && !soft) gradient.addColorStop(.8, '#681f2d52');
-  gradient.addColorStop(1, onIvory && !soft ? '#681f2d00' : '#fffdf900');
+  gradient.addColorStop(1, '#fffdf900');
   ctx.fillStyle = gradient;
   ctx.fillRect(0, 0, 48, 48);
   return sprite;
@@ -55,6 +65,36 @@ const layers = [
   { size: 4, speed: 36, sway: 17, alpha: .91 },
   { size: 13, speed: 63, sway: 26, alpha: .55 },
 ];
+
+function menuFlake(width, height, sprites) {
+  const depth = Math.random();
+  const near = depth > .92;
+  return {
+    x: Math.random() * (width + 48),
+    y: Math.random() * (height + 48),
+    phase: Math.random() * Math.PI * 2,
+    frequency: .45 + Math.random() * .65,
+    sway: 5 + depth * 12,
+    speed: (17 + depth * 35) * (.85 + Math.random() * .3),
+    size: near ? 10 + Math.random() * 11 : 3.6 + depth * 5.9,
+    sprite: sprites[near ? 1 : 0],
+    alpha: near ? .44 : .6 + depth * .34,
+  };
+}
+
+function drawMenuSnow(ctx, flakes, width, height, time) {
+  // A shared slow wind and individual oscillations keep nearby flakes from moving in lockstep.
+  const wind = Math.sin(time * .27) + .36 * Math.sin(time * .63);
+  for (const f of flakes) {
+    const angle = f.phase + time * f.frequency;
+    const drift = f.sway * (wind + .68 * Math.sin(angle)) + time * f.speed * .09;
+    const fall = f.speed * time + 2.4 * Math.sin(angle * 1.4);
+    const x = (f.x + drift + width + 48) % (width + 48) - 24;
+    const y = (f.y + fall + height + 48) % (height + 48) - 24;
+    ctx.globalAlpha = f.alpha * (.93 + .07 * Math.cos(angle));
+    ctx.drawImage(f.sprite, x, y, f.size, f.size);
+  }
+}
 
 function SnowCanvas({ scene }) {
   const canvasRef = useRef(null);
@@ -70,6 +110,7 @@ function SnowCanvas({ scene }) {
 
     function draw() {
       ctx.clearRect(0, 0, width, height);
+      if (menu) return drawMenuSnow(ctx, flakes, width, height, time);
       const breeze = Math.sin(time * .48);
       for (const flake of flakes) {
         const { layer, x, y, phase, speed, size, alpha } = flake;
@@ -92,13 +133,14 @@ function SnowCanvas({ scene }) {
       const density = menu ? 1550 : 1320;
       const count = Math.min(menu ? 670 : 490, Math.ceil(width * height / density));
       flakes = Array.from({ length: count }, (_, index) => {
-        const layer = layers[index % 13 === 0 ? 2 : (index % 3 === 0 || menu) ? 1 : 0];
+        if (menu) return menuFlake(width, height, sprites);
+        const layer = layers[index % 13 === 0 ? 2 : index % 3 === 0 ? 1 : 0];
         const baseSize = layer.size * (.55 + Math.random() * .85);
         return {
           layer, x: Math.random() * (width + 32), y: Math.random() * (height + 32),
           phase: Math.random() * Math.PI * 2, speed: layer.speed * (.7 + Math.random() * .6),
           sprite: sprites[baseSize > 5 ? 1 : 0],
-          size: baseSize * (menu ? 1.32 : 1),
+          size: baseSize,
           alpha: layer.alpha * (.6 + Math.random() * .4),
         };
       });
@@ -107,8 +149,8 @@ function SnowCanvas({ scene }) {
 
     function tick(now) {
       const elapsed = now - previous;
-      if (elapsed >= 1000 / 32) {
-        time += Math.min(elapsed, 80) / 1000;
+      if (menu || elapsed >= 1000 / 32) {
+        time += Math.min(elapsed, menu ? 40 : 80) / 1000;
         previous = now;
         draw();
       }
