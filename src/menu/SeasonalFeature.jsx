@@ -3,18 +3,25 @@ import velourCutout from '../../assets/menu/seasonal/velour-cutout.webp';
 
 import { seasonalFrame, seasonalDetailsOpacity } from './seasonalFeature.mjs';
 import '../styles/seasonal-feature.css';
+import { Steam, WinterCrest, winter } from '../winter/Winter';
 
 function SeasonalLabels({ title, price }) {
   return (
     <span className="seasonal-labels" aria-hidden="true">
       <span className="seasonal-floating-note seasonal-floating-autumn">
-        <span>آیتم</span><strong>پاییزی</strong>
+        <span>آیتم</span><strong>{winter ? 'زمستانی' : 'پاییزی'}</strong>
       </span>
       <span className="seasonal-floating-note seasonal-floating-special">
         {title ? <strong>{title}</strong> : null}
         <span>ویژهٔ ال کافه</span>
         {price ? <span className="seasonal-preview-price">{price}</span> : null}
       </span>
+      {winter && title && (
+        <span className="winter-invitation">
+          <WinterCrest />
+          یک مکث گرم در دل زمستان
+        </span>
+      )}
     </span>
   );
 }
@@ -27,8 +34,8 @@ export function SeasonalFeature({ item, reducedMotion }) {
 
   useEffect(() => {
     const root = rootRef.current;
-    const source = sourceRef.current;
-    if (reducedMotion) return undefined;
+    if (reducedMotion && !winter) return undefined;
+    const source = winter ? root : sourceRef.current;
     const bounds = source.getBoundingClientRect();
     let inView = bounds.bottom > 0 && bounds.top < window.innerHeight;
     const update = () => { root.dataset.labelsActive = String(inView && !document.hidden); };
@@ -52,6 +59,9 @@ export function SeasonalFeature({ item, reducedMotion }) {
     const flight = flightRef.current;
     const halo = sourceRef.current.querySelector('.seasonal-halo');
     const labels = sourceRef.current.querySelector('.seasonal-labels');
+    const invitation = winter ? labels.querySelector('.winter-invitation') : null;
+    // Clear the copy before the descending cup reaches it on compact screens.
+    const invitationEnd = .17;
     const details = dockRef.current.nextElementSibling;
     const travel = 360;
     let frame = 0;
@@ -71,6 +81,7 @@ export function SeasonalFeature({ item, reducedMotion }) {
       flight.style.transform = transform(seasonalFrame(source, target, progress, travel));
       halo.style.opacity = 1 - Math.min(1, progress / .8);
       labels.style.opacity = 1 - Math.min(1, progress / .8);
+      if (invitation) invitation.style.opacity = Math.max(0, 1 - progress / invitationEnd);
       details.style.opacity = seasonalDetailsOpacity(progress);
       lastProgress = progress;
     };
@@ -107,6 +118,9 @@ export function SeasonalFeature({ item, reducedMotion }) {
           animations.push(flight.animate(frames, options));
           animations.push(halo.animate([{ opacity: 1 }, { offset: .8, opacity: 0 }, { opacity: 0 }], options));
           animations.push(labels.animate([{ opacity: 1 }, { offset: .8, opacity: 0 }, { opacity: 0 }], options));
+          if (invitation) animations.push(invitation.animate([
+            { opacity: 1 }, { offset: invitationEnd, opacity: 0 }, { opacity: 0 },
+          ], options));
           animations.push(details.animate(Array.from({ length: 73 }, (_, index) => ({
             offset: index / 72, opacity: seasonalDetailsOpacity(index / 72),
           })), options));
@@ -138,6 +152,7 @@ export function SeasonalFeature({ item, reducedMotion }) {
       window.removeEventListener('resize', measure);
       halo.style.removeProperty('opacity');
       labels.style.removeProperty('opacity');
+      invitation?.style.removeProperty('opacity');
       details.style.removeProperty('opacity');
       delete root.dataset.motionEngine;
       delete root.dataset.motionEnd;
@@ -148,7 +163,9 @@ export function SeasonalFeature({ item, reducedMotion }) {
     <section ref={rootRef} className="seasonal-feature" data-motion={reducedMotion ? 'reduced' : 'full'} aria-labelledby="seasonal-title">
       <div className="seasonal-intro">
         <div className="seasonal-art" ref={sourceRef}>
-          <span className="seasonal-halo" aria-hidden="true" />
+          <span className="seasonal-halo" aria-hidden="true">
+            {winter && <Steam />}
+          </span>
           <SeasonalLabels title={item.name} price={item.options?.length ? null : item.price} />
           {reducedMotion ? <img className="seasonal-static" src={velourCutout} alt="" width="768" height="880" fetchPriority="high" /> : null}
         </div>
@@ -160,10 +177,12 @@ export function SeasonalFeature({ item, reducedMotion }) {
       ) : null}
       <article className="seasonal-landing" aria-label={`انتخاب فصل: ${item.name}`}>
         <div className="seasonal-dock" ref={dockRef}>
+          {winter && <span className="winter-halo" aria-hidden="true"><Steam /></span>}
           {reducedMotion ? <img src={velourCutout} width="768" height="880" alt="" /> : null}
           <div className="seasonal-desktop-labels"><SeasonalLabels /></div>
         </div>
         <div className="seasonal-details">
+          {winter && <WinterCrest />}
           <h2 id="seasonal-title">{item.name}</h2>
           {item.description ? <p>{item.description}</p> : null}
           {item.price ? <strong className="seasonal-price">{item.price}</strong> : null}

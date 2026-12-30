@@ -18,6 +18,7 @@ import marbleCutout from "../../assets/menu/seasonal/marble-cutout.png";
 import { MenuBrandMark } from "./MenuBrandMark";
 import { useMenuNavigation } from "./MenuRuntime";
 import { SeasonalFeature } from "./SeasonalFeature.jsx";
+import { Snowfall, winter } from "../winter/Winter";
 import { catalogWithoutSeasonal, findSeasonalProduct, VELOUR_FEATURE } from "./seasonalFeature.mjs";
 
 const LazyMetalFx = lazy(() =>
@@ -338,6 +339,7 @@ const CategoryHeader = memo(function CategoryHeader({
       />
       <h2 id={category.id} tabIndex="-1">
         {category.title}
+        {winter && <span className="winter-crystal" aria-hidden="true" />}
       </h2>
       <p>{category.intro}</p>
     </div>
@@ -793,10 +795,11 @@ export function MenuApp({
 
   return (
     <SeasonalMotionContext.Provider value={sceneActive}>
+      {winter && <Snowfall scene="menu" />}
       <a className="skip" href="#menu">
         رفتن به منو
       </a>
-      <div ref={navigation.discoveryRef} className="menu-discovery">
+      <div ref={navigation.discoveryRef} className="menu-discovery" data-winter={winter || undefined}>
         <MenuIndexTrigger
           activeTitle={navigation.activeTitle}
           metalFxReady={metalFxReady}
@@ -810,7 +813,7 @@ export function MenuApp({
         />
         <MenuViewSwitch onSelect={selectMenuView} view={menuView} />
       </div>
-      <main id="menu" data-menu-view={menuView}>
+      <main id="menu" data-menu-view={menuView} data-winter={winter || undefined}>
         <MenuMasthead />
         {snapshotSource === "previous" ? (
           <aside

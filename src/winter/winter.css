@@ -1,0 +1,224 @@
+/* Winter Pause — shared ink, paper and snow. */
+.winter-crystal {
+  display: inline-block;
+  width: 1em;
+  aspect-ratio: 1;
+  background-color: currentColor;
+  mask: url('./crystal.svg') center / contain no-repeat;
+  pointer-events: none;
+}
+
+.snowfall {
+  position: fixed;
+  inset: 0;
+  z-index: 3;
+  width: 100%;
+  height: 100vh;
+  height: 100lvh;
+  pointer-events: none;
+}
+
+/* Keep the snowfall continuous while the hero's shading scrolls away. */
+.winter-landing .hero::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(ellipse at center, #471019a8, #47101920 63%, #21070e40);
+  mask-image: linear-gradient(black 75%, transparent);
+}
+.snowfall-landing {
+  mask-image: radial-gradient(ellipse at center, #0007, black 70%);
+}
+.snowfall-menu {
+  mask-image: linear-gradient(to right, black, #000b 25%, #000b 75%, black);
+}
+
+.winter-landing .hero-phrase {
+  position: relative;
+  line-height: 1.13;
+  color: #fffdf9;
+  text-shadow: 0 .07em .26em #2f060db3;
+}
+
+.winter-title { display: block }
+.winter-word { white-space: nowrap }
+.winter-title .winter-crest {
+  position: absolute;
+  bottom: calc(100% + .7em);
+  left: 50%;
+  transform: translateX(-50%);
+  color: var(--ink);
+}
+.winter-crest {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.winter-crest .winter-crystal { width: clamp(44px, 1em, 74px) }
+.winter-crest::before, .winter-crest::after {
+  content: '';
+  width: clamp(38px, 1.1em, 86px);
+  height: 1px;
+  background: linear-gradient(90deg, transparent, currentColor);
+  opacity: .64;
+}
+.winter-crest::after { transform: scaleX(-1) }
+
+.snow-letter, .winter-landing .cta { position: relative }
+.snow-letter::before,
+.winter-landing .cta::before,
+.menu-discovery[data-winter] .category-trigger-anchor::after {
+  content: '';
+  position: absolute;
+  pointer-events: none;
+  background: url('./snowcap.svg') center / 100% 100% no-repeat;
+  filter: drop-shadow(0 1px 1px #47101928);
+}
+.snow-letter::before {
+  width: 71%;
+  height: .15em;
+  left: 5%;
+  top: .195em;
+}
+.snow-letter.round::before { width: 58%; left: 21%; top: .18em; transform: rotate(-4deg) }
+.snow-letter.narrow::before { width: 32%; height: .088em; top: .24em }
+.snow-letter.edge::before { width: 82%; left: 10%; transform: scaleX(-1) }
+.winter-landing .cta::before,
+.menu-discovery[data-winter] .category-trigger-anchor::after {
+  width: 91%;
+  height: 10px;
+  left: 2%;
+  top: -8px;
+  z-index: 2;
+}
+
+/* The halo and steam share the existing scroll animation of the product. */
+#menu[data-winter] .seasonal-feature {
+  position: relative;
+  isolation: isolate;
+}
+#menu[data-winter] .seasonal-feature[data-labels-active="true"] { --steam-state: running }
+#menu[data-winter] .seasonal-feature::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at 50% 34%, #681f2d35, transparent 70%);
+  pointer-events: none;
+}
+#menu[data-winter] .seasonal-static, #menu[data-winter] .seasonal-landing { z-index: 2 }
+.winter-invitation {
+  position: absolute;
+  top: calc(100% + 84px);
+  left: 50%;
+  transform: translateX(-50%);
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  color: var(--scarlet);
+  font: 500 18px/1.8 var(--item-font);
+  white-space: nowrap;
+}
+.winter-invitation::after {
+  content: '';
+  width: 9px;
+  height: 9px;
+  border: solid currentColor;
+  border-width: 0 0 1px 1px;
+  transform: rotate(-45deg);
+  opacity: .7;
+}
+#menu[data-winter] .winter-crest .winter-crystal { width: 32px }
+#menu[data-winter] .seasonal-details .winter-crest { display: none }
+#menu[data-winter] .seasonal-intro { padding-top: 36px }
+@media (max-width: 759px) {
+  #menu[data-winter] [data-motion="reduced"] .winter-invitation,
+  #menu[data-winter] [data-motion="reduced"] .seasonal-dock { display: none }
+  #menu[data-winter] [data-motion="reduced"] .seasonal-landing {
+    grid-template-columns: 1fr;
+    min-height: 0;
+    padding-block: 0 20px;
+  }
+}
+#menu[data-winter] .seasonal-floating-autumn strong { font-size: clamp(17px, 5.1vw, 21px) }
+#menu[data-winter] .seasonal-floating-autumn span { font-size: 14px }
+#menu[data-winter] .seasonal-halo::after, .winter-halo::after {
+  content: '';
+  position: absolute;
+  inset: -4% 0 auto;
+  height: 44%;
+  background: url('./ridge.svg') center / 100% 100% no-repeat;
+  filter: drop-shadow(0 2px 2px #47101927);
+}
+.winter-halo { display: none }
+.winter-steam {
+  position: absolute;
+  width: 34%;
+  height: 68%;
+  left: 15%;
+  top: -24%;
+  transform: rotate(12deg);
+  filter: blur(3px) drop-shadow(0 0 3px #681f2d30);
+  fill: #fffdf9;
+  pointer-events: none;
+  z-index: 1;
+}
+.winter-steam path {
+  transform-origin: 50% 100%;
+  animation: winter-vapour 4.8s ease-in-out infinite;
+  animation-play-state: var(--steam-state, paused);
+}
+.winter-steam path:nth-child(2) { animation-delay: -1.6s }
+.winter-steam path:nth-child(3) { animation-delay: -3.2s }
+@keyframes winter-vapour {
+  0% { opacity: 0; transform: translateY(9%) scale(.64) }
+  38% { opacity: .76 }
+  100% { opacity: 0; transform: translate(-12%, -10%) scale(1.18) rotate(-8deg) }
+}
+#menu[data-winter] .cat-head .winter-crystal {
+  width: .88em;
+  margin-inline-start: .4em;
+  vertical-align: -.07em;
+  opacity: .74;
+}
+#menu[data-winter] .category-rule::after {
+  content: '';
+  position: absolute;
+  left: 3%;
+  top: -3px;
+  width: 8px;
+  height: 8px;
+  background: var(--scarlet);
+  transform: rotate(45deg);
+  box-shadow: 7px -7px 0 -2px var(--scarlet), -7px 7px 0 -2px var(--scarlet);
+  z-index: 2;
+}
+
+@media (min-width: 760px) {
+  .winter-halo {
+    display: block;
+    position: absolute;
+    width: min(96%, 340px);
+    height: 82%;
+    top: 12%;
+    left: 50%;
+    transform: translateX(-50%) rotate(-12deg);
+    background: var(--scarlet);
+    border-radius: 56% 44% 40% 60% / 44% 56% 44% 56%;
+    outline: 1px solid rgba(var(--scarlet-rgb), .32);
+    outline-offset: 8px;
+  }
+  #menu[data-winter] .seasonal-dock img { position: relative; z-index: 2 }
+  #menu[data-winter] .seasonal-feature::before {
+    background: radial-gradient(ellipse at 74% 50%, #681f2d30, transparent 62%);
+  }
+  #menu[data-winter] .seasonal-details .winter-crest { display: flex; width: fit-content }
+  #menu[data-winter] .seasonal-details { position: relative; z-index: 2 }
+}
+@media (max-height: 470px) {
+  .winter-title .winter-crest { bottom: calc(100% + .22em) }
+  .winter-crest .winter-crystal { width: 30px }
+}
+@media (prefers-reduced-motion: reduce) {
+  .winter-steam path { animation: none; opacity: .38 }
+}

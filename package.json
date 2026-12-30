@@ -9,6 +9,7 @@
   "scripts": {
     "agent:boundary": "node scripts/agent-scope-check.mjs",
     "dev": "vite",
+    "dev:winter": "vite --mode winter --host 127.0.0.1 --port 5178 --strictPort",
     "dev:admin": "vite --config vite.admin.config.js",
     "validate:release": "node scripts/validate-release.mjs",
     "validate:dist": "node scripts/validate-dist.mjs",

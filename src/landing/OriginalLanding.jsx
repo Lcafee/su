@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 
 import { sitePath } from "../sitePath";
+import { Snowfall, WinterTitle, winter } from "../winter/Winter";
 
 const REVEAL_TIMEOUT_MS = 6000;
 const FEATURE_PHOTO_SRC_SET = [
@@ -240,9 +241,9 @@ function useHeroMotion({
 
 function Hero({ cueRef, heroRef, phraseRef }) {
   return (
-    <h1 ref={heroRef} className="hero">
+    <h1 ref={heroRef} className="hero" aria-label={winter ? "YOUR DAILY PAUSE" : undefined}>
       <span ref={phraseRef} className="hero-phrase" lang="en" dir="ltr">
-        YOUR DAILY PAUSE
+        {winter ? <WinterTitle /> : "YOUR DAILY PAUSE"}
       </span>
       <span ref={cueRef} className="scroll-cue" aria-hidden="true">
         <span className="scroll-cue-line" /><svg className="scroll-cue-arrow" viewBox="0 0 24 14" fill="none"><path d="M2 2l10 10L22 2" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>
@@ -415,7 +416,8 @@ export function OriginalLanding() {
   return (
     <>
       <div ref={fieldRef} className="field" aria-hidden="true" />
-      <div className="page">
+      {winter && <Snowfall scene="landing" />}
+      <div className={winter ? "page winter-landing" : "page"}>
         <a className="skip" href="#about">
           رفتن به محتوای اصلی
         </a>
