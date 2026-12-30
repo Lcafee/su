@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 24" preserveAspectRatio="none">
+  <defs>
+    <linearGradient id="snow" x2="0" y2="1">
+      <stop stop-color="#fff"/>
+      <stop offset=".58" stop-color="#fffefa"/>
+      <stop offset=".82" stop-color="#f6f5f2"/>
+      <stop offset="1" stop-color="#dcd9d6"/>
+    </linearGradient>
+  </defs>
+  <!-- The supporting edge runs through y=18. Small lobes hang past it. -->
+  <path fill="url(#snow)" d="M1 18Q3 14 9 14C13 10 18 12 23 10Q28 7 37 8C45 9 46 5 54 5C62 5 65 1 74 2Q83 1 89 5Q96 4 101 7C107 10 111 6 120 8Q125 9 131 7C139 3 143 6 151 5Q160 5 164 9C170 9 172 13 179 12Q186 10 191 15Q197 15 199 18C194 20 189 17 183 19Q178 21 171 19C163 18 164 23 158 22S151 18 145 19Q134 21 127 19C113 18 113 21 106 20Q99 18 91 19C88 19 88 23 83 23C76 23 78 18 70 19C56 21 50 17 44 19Q37 22 33 20C28 17 21 19 17 19Q6 18 1 18Z"/>
+  <path fill="#fff" d="M31 11Q43 10 53 6Q65 5 71 3Q83 1 90 7C76 4 71 9 60 8Q49 8 43 11Z M122 10Q135 5 148 6Q157 5 162 10Q152 7 142 9Z"/>
+  <path fill="#756470" opacity=".09" d="M8 18Q18 16 32 18T54 17Q48 17 40 20Q32 17 23 19Z M79 20Q83 24 88 19Q84 26 79 20 M119 18Q130 16 144 18L127 19Z"/>
+</svg>

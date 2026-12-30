@@ -74,8 +74,6 @@
 .snow-letter, .winter-landing .cta { position: relative }
 .snow-letter::before,
 .winter-landing .cta::before,
-.item-photo[data-snowcap][data-ready]::after,
-.cat-head[data-snowcap] .category-rule::before,
 .menu-discovery[data-winter] .category-trigger-anchor::after {
   content: '';
   position: absolute;
@@ -107,21 +105,32 @@
 .item-photo[data-snowcap]::before { border-radius: inherit }
 .item-photo[data-snowcap][data-ready]::after,
 .cat-head[data-snowcap] .category-rule::before {
-  height: var(--cap-height, 11px);
-  top: calc(2px - var(--cap-height, 11px));
+  content: '';
+  position: absolute;
+  pointer-events: none;
+  height: var(--cap-height, 16px);
+  top: 0;
+  translate: 0 -75%;
+  background: url('./settled-snow.svg') center / 100% 100% no-repeat;
+  filter: drop-shadow(0 1px .65px #47101938) drop-shadow(0 2px 2px #47101913);
   z-index: 5;
+}
+.item:nth-child(odd) .item-photo[data-snowcap][data-ready]::after,
+.cat:nth-of-type(even) .cat-head[data-snowcap] .category-rule::before {
+  background-image: url('./settled-snow-low.svg');
 }
 .item-photo[data-snowcap][data-ready]::after {
   width: 87%;
   left: 3%;
 }
-#menu[data-menu-view="list"] .item-photo[data-snowcap] { --cap-height: 9px }
+#menu[data-menu-view="list"] .item-photo[data-snowcap] { --cap-height: 13px }
 .item-photo[data-snowcap="right"][data-ready]::after {
   left: auto;
   right: 3%;
   transform: scaleX(-1);
 }
 .cat-head[data-snowcap] .category-rule::before {
+  --cap-height: 15px;
   width: min(58%, 235px);
   left: 10%;
 }
