@@ -74,6 +74,8 @@
 .snow-letter, .winter-landing .cta { position: relative }
 .snow-letter::before,
 .winter-landing .cta::before,
+.item-photo[data-snowcap][data-ready]::after,
+.cat-head[data-snowcap] .category-rule::before,
 .menu-discovery[data-winter] .category-trigger-anchor::after {
   content: '';
   position: absolute;
@@ -97,6 +99,36 @@
   left: 2%;
   top: -8px;
   z-index: 2;
+}
+
+/* Keep the image corners clipped while letting the snow sit above the edge. */
+.item-photo[data-snowcap] { overflow: visible }
+.item-photo[data-snowcap] img,
+.item-photo[data-snowcap]::before { border-radius: inherit }
+.item-photo[data-snowcap][data-ready]::after,
+.cat-head[data-snowcap] .category-rule::before {
+  height: var(--cap-height, 11px);
+  top: calc(2px - var(--cap-height, 11px));
+  z-index: 5;
+}
+.item-photo[data-snowcap][data-ready]::after {
+  width: 87%;
+  left: 3%;
+}
+#menu[data-menu-view="list"] .item-photo[data-snowcap] { --cap-height: 9px }
+.item-photo[data-snowcap="right"][data-ready]::after {
+  left: auto;
+  right: 3%;
+  transform: scaleX(-1);
+}
+.cat-head[data-snowcap] .category-rule::before {
+  width: min(58%, 235px);
+  left: 10%;
+}
+.cat-head[data-snowcap="right"] .category-rule::before {
+  left: auto;
+  right: 2%;
+  transform: scaleX(-1);
 }
 
 /* The halo and steam share the existing scroll animation of the product. */

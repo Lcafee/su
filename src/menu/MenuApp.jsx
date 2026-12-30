@@ -26,6 +26,24 @@ const LazyMetalFx = lazy(() =>
 );
 
 const SeasonalMotionContext = createContext(false);
+const SnowcapContext = createContext(null);
+
+function isMarbleBrownie(item) {
+  return item.metadata?.marbleBrownie === true || item.name === "ماربل براونی";
+}
+
+// Sample without replacement so even a short menu gets close to 40%.
+function pickSnowcaps(entries) {
+  const ids = entries.map(entry => entry.id);
+  const selected = new Map();
+  const count = Math.round(ids.length * .4);
+  for (let i = 0; i < count; i++) {
+    const index = Math.floor(Math.random() * ids.length);
+    const [id] = ids.splice(index, 1);
+    selected.set(id, Math.random() < .5 ? "left" : "right");
+  }
+  return selected;
+}
 
 const MARBLE_IMAGE = { src: marbleCutout, width: 850, height: 774 };
 
@@ -330,8 +348,9 @@ const CategoryHeader = memo(function CategoryHeader({
   metalFxReady,
   reducedMotion,
 }) {
+  const snowcap = useContext(SnowcapContext)?.rules.get(category.id);
   return (
-    <div className="cat-head">
+    <div className="cat-head" data-snowcap={snowcap}>
       <CategoryMetalRule
         enhancedMetalFx={enhancedMetalFx}
         metalFxReady={metalFxReady}
@@ -405,7 +424,8 @@ const ProductPhoto = memo(function ProductPhoto({ eager, item, priority }) {
   const [ready, setReady] = useState(false);
   const [fallback, setFallback] = useState(false);
   const [terminalFallback, setTerminalFallback] = useState(false);
-  const marble = item.metadata?.marbleBrownie === true || item.name === "ماربل براونی";
+  const marble = isMarbleBrownie(item);
+  const snowcap = useContext(SnowcapContext)?.photos.get(item.id);
   const photo = fallback ? PLACEHOLDER_IMAGE : item.image || (marble ? MARBLE_IMAGE : PLACEHOLDER_IMAGE);
   const usingPlaceholder = photo === PLACEHOLDER_IMAGE;
   const featured = item.featured === true && !marble;
@@ -438,6 +458,7 @@ const ProductPhoto = memo(function ProductPhoto({ eager, item, priority }) {
 
   return (
     <div ref={photoRef} className="item-photo t-avatar" data-ready={ready ? "" : undefined}
+      data-snowcap={usingPlaceholder || terminalFallback ? undefined : snowcap}
       data-cutout={photo === MARBLE_IMAGE ? "" : undefined}
       data-featured-frame={featured ? "refined" : undefined}>
       {terminalFallback ? (
@@ -772,6 +793,14 @@ export function MenuApp({
     reducedMotion,
     hasSeasonalIntro,
   });
+  // Choose once per visit, before deferred rendering and image loading start.
+  const [snowcaps] = useState(() => {
+    if (!winter) return null;
+    const groups = navigation.renderableCategories;
+    const photos = groups.flatMap(group => group.layout === "addons" ? [] :
+      group.items.filter(item => item.image || isMarbleBrownie(item)));
+    return { rules: pickSnowcaps(groups), photos: pickSnowcaps(photos) };
+  });
 
   const selectMenuView = useCallback((nextView) => {
     if (!VALID_MENU_VIEWS.has(nextView) || nextView === menuView) return;
@@ -834,17 +863,19 @@ export function MenuApp({
         {hasSeasonalIntro ? (
           <SeasonalFeature item={seasonalItem} reducedMotion={reducedMotion || !enhancedMetalFx} />
         ) : null}
-        {navigation.renderableCategories.map((category, index) => index > 0 && deferCatalog ? null : (
-          <CategorySection
-            key={category.id}
-            category={category}
-            enhancedMetalFx={enhancedMetalFx}
-            firstCategory={index === 0 && !hasSeasonalIntro}
-            metalFxReady={metalFxReady}
-            reducedMotion={reducedMotion}
-            registerSection={navigation.registerSection}
-          />
-        ))}
+        <SnowcapContext.Provider value={snowcaps}>
+          {navigation.renderableCategories.map((category, index) => index > 0 && deferCatalog ? null : (
+            <CategorySection
+              key={category.id}
+              category={category}
+              enhancedMetalFx={enhancedMetalFx}
+              firstCategory={index === 0 && !hasSeasonalIntro}
+              metalFxReady={metalFxReady}
+              reducedMotion={reducedMotion}
+              registerSection={navigation.registerSection}
+            />
+          ))}
+        </SnowcapContext.Provider>
       </main>
       <CategoryNavigation
         activeId={navigation.activeId}
