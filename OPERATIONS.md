@@ -149,6 +149,13 @@ returns the login page with an HTTP error. JSON clients still use
 Use only the current release's supported account/session tooling. Do not mutate
 credential/session fields with ad-hoc SQLite statements.
 
+To create a cashier, open a private interactive terminal as `lcafe-site` with
+the site's runtime environment. From `/srv/lcafe-site/current/server-node`,
+run `node scripts/create-cashier.mjs USERNAME`. The command refuses existing
+names regardless of case, creates only an active cashier and displays the
+generated password once. Keep terminal recording disabled. Verify login,
+the cashier role, denial of the owner activity report and logout.
+
 ## Service access for the Operations platform
 
 L Cafe Operations edits the menu through this API, not through its own copy:

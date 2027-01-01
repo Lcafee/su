@@ -11,6 +11,7 @@ import bcrypt from 'bcryptjs';
 import Database from 'better-sqlite3';
 
 import { buildApp } from '../src/app.mjs';
+import { createCashier } from '../scripts/create-cashier.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const schemaPath = path.resolve(here, '..', 'migrations', '001_base.sql');
@@ -98,6 +99,36 @@ async function login(app) {
     csrf: body.csrfToken,
   };
 }
+
+test('cashier provisioning protects existing accounts and grants only cashier access', async (t) => {
+  const { root, db, config } = fixture();
+  const { app } = await buildApp({ db, config, logger: false });
+  t.after(async () => {
+    await app.close();
+    db.close();
+    fs.rmSync(root, { recursive: true, force: true });
+  });
+  assert.throws(() => createCashier(db, 'bad name'), /Invalid username/);
+  assert.throws(() => createCashier(db, 'Admin'), /already exists/);
+  const username = 'TestCashier';
+  const password = createCashier(db, username);
+  assert.throws(() => createCashier(db, username.toLowerCase()), /already exists/);
+  const origin = config.allowedOrigin;
+  const response = await app.inject({
+    method: 'POST', url: '/api/session/login', headers: { origin }, payload: { username, password },
+  });
+  assert.equal(response.statusCode, 200);
+  const { user, csrfToken } = response.json();
+  assert.equal(user.username, username);
+  assert.equal(user.role, 'cashier');
+  const cookie = response.headers['set-cookie'].split(';', 1)[0];
+  const report = await app.inject({ url: '/api/admin/activity', headers: { cookie } });
+  assert.equal(report.statusCode, 403);
+  const logout = await app.inject({
+    method: 'DELETE', url: '/api/session', headers: { origin, cookie, 'x-csrf-token': csrfToken },
+  });
+  assert.deepEqual(logout.json(), { authenticated: false });
+});
 
 test('native login navigates only on success and uses the existing session cookie', async (t) => {
   const { root, db, config } = fixture();
